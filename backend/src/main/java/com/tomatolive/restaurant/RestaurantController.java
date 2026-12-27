@@ -43,7 +43,7 @@ public class RestaurantController {
     public RestaurantDetailDto detail(@PathVariable String id) {
         Restaurant r = restaurantRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "RESTAURANT_NOT_FOUND", "Restaurant not found."));
-        List<MenuItemDto> items = menuItemRepository.findByRestaurantIdAndAvailableTrueOrderByCategoryAscNameAsc(id)
+        List<MenuItemDto> items = menuItemRepository.findByRestaurantId(id)
                 .stream().map(MenuItemDto::from).toList();
         return new RestaurantDetailDto(RestaurantDto.from(r), items);
     }
@@ -60,12 +60,16 @@ public class RestaurantController {
             String address,
             double lat,
             double lng,
-            @JsonProperty("is_open") boolean open
+            @JsonProperty("is_open") boolean open,
+            @JsonProperty("offer_badge") String offerBadge,
+            @JsonProperty("pure_veg") boolean pureVeg,
+            @JsonProperty("review_count") int reviewCount
     ) {
         public static RestaurantDto from(Restaurant r) {
             return new RestaurantDto(r.getId(), r.getName(), r.getCuisine(), r.getDescription(),
                     r.getImageUrl(), r.getRating(), r.getAvgPrepMinutes(), r.getDeliveryFee(),
-                    r.getAddress(), r.getLat(), r.getLng(), r.isOpen());
+                    r.getAddress(), r.getLat(), r.getLng(), r.isOpen(),
+                    r.getOfferBadge(), r.isPureVeg(), r.getReviewCount());
         }
     }
 

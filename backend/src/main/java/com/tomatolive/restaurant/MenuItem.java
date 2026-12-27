@@ -71,5 +71,14 @@ public class MenuItem {
     public String getImageUrl() { return imageUrl; }
     public boolean isVeg() { return veg; }
     public boolean isAvailable() { return available; }
+    public void setAvailable(boolean available) { this.available = available; }
+    public void updateDetails(String name, String description, String category, BigDecimal price, Boolean veg, Boolean available) {
+        if (name != null && !name.isBlank()) this.name = name.trim();
+        if (description != null) this.description = description;
+        if (category != null && !category.isBlank()) this.category = category.trim();
+        if (price != null && price.compareTo(BigDecimal.ZERO) > 0) this.price = price;
+        if (veg != null) this.veg = veg;
+        if (available != null) this.available = available;
+    }
     public Instant getCreatedAt() { return createdAt; }
 }

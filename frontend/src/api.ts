@@ -2,11 +2,16 @@ import axios from 'axios';
 import type {
   AdminOverview,
   AuthSession,
+  Coupon,
   MenuItem,
   Order,
   Restaurant,
+  RestaurantAnalytics,
+  ReviewItem,
+  RiderEarnings,
   RiderOffer,
   RiderProfile,
+  SavedAddress,
   SupportResponse,
 } from './types';
 
@@ -78,6 +83,8 @@ export const Api = {
       delivery_address: string;
       delivery_lat: number;
       delivery_lng: number;
+      coupon_code?: string;
+      payment_method?: string;
     },
     idempotencyKey: string
   ) =>
@@ -86,6 +93,37 @@ export const Api = {
         headers: { 'Idempotency-Key': idempotencyKey },
       })
     ).data,
+
+  listCoupons: async () => (await api.get<Coupon[]>('/api/coupons')).data,
+  validateCoupon: async (code: string, subtotal: number) =>
+    (await api.post<{ code: string; title: string; discount_amount: number; final_total: number }>('/api/coupons/validate', { code, subtotal })).data,
+
+  listAddresses: async () => (await api.get<SavedAddress[]>('/api/addresses')).data,
+  createAddress: async (payload: { label: string; full_address: string; landmark?: string; lat?: number; lng?: number; is_default?: boolean }) =>
+    (await api.post<SavedAddress>('/api/addresses', payload)).data,
+  deleteAddress: async (id: string) => (await api.delete(`/api/addresses/${id}`)).data,
+
+  listFavorites: async () => (await api.get<string[]>('/api/favorites')).data,
+  toggleFavorite: async (restaurantId: string) =>
+    (await api.post<{ restaurant_id: string; favorite: boolean }>(`/api/favorites/${restaurantId}/toggle`)).data,
+
+  listRestaurantReviews: async (restaurantId: string) =>
+    (await api.get<ReviewItem[]>(`/api/restaurants/${restaurantId}/reviews`)).data,
+  submitReview: async (orderId: string, payload: { restaurant_rating: number; rider_rating?: number; comment?: string }) =>
+    (await api.post<ReviewItem>(`/api/orders/${orderId}/review`, payload)).data,
+
+  addMenuItem: async (restaurantId: string, payload: { name: string; description: string; category: string; price: number; is_veg: boolean; image_url?: string }) =>
+    (await api.post<MenuItem>(`/api/restaurants/${restaurantId}/menu`, payload)).data,
+  updateMenuItem: async (restaurantId: string, itemId: string, payload: Partial<{ name: string; description: string; category: string; price: number; is_veg: boolean; is_available: boolean }>) =>
+    (await api.patch<MenuItem>(`/api/restaurants/${restaurantId}/menu/${itemId}`, payload)).data,
+  deleteMenuItem: async (restaurantId: string, itemId: string) =>
+    (await api.delete(`/api/restaurants/${restaurantId}/menu/${itemId}`)).data,
+  toggleRestaurantOpen: async (restaurantId: string, is_open: boolean) =>
+    (await api.patch<{ restaurant_id: string; is_open: boolean }>(`/api/restaurants/${restaurantId}/toggle-open`, { is_open })).data,
+  getRestaurantAnalytics: async (restaurantId: string) =>
+    (await api.get<RestaurantAnalytics>(`/api/restaurants/${restaurantId}/analytics`)).data,
+  getRiderEarnings: async (riderId: string) =>
+    (await api.get<RiderEarnings>(`/api/riders/${riderId}/earnings`)).data,
 
   simulatePayment: async (orderId: string) =>
     (await api.post('/api/payments/simulate-checkout', { order_id: orderId })).data,

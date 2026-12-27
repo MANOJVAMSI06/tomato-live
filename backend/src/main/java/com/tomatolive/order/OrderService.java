@@ -10,6 +10,7 @@ import com.tomatolive.common.OperationalEvent;
 import com.tomatolive.common.OperationalEventRepository;
 import com.tomatolive.config.AppProperties;
 import com.tomatolive.dispatch.DispatchEngineService;
+import com.tomatolive.features.CouponRepository;
 import com.tomatolive.restaurant.MenuItem;
 import com.tomatolive.restaurant.MenuItemRepository;
 import com.tomatolive.restaurant.Restaurant;
@@ -49,6 +50,7 @@ public class OrderService {
     private final DispatchEngineService dispatchEngine;
     private final TrackingService trackingService;
     private final OperationalEventRepository eventRepository;
+    private final CouponRepository couponRepository;
     private final AppProperties props;
     private final TransactionTemplate txTemplate;
 
@@ -63,6 +65,7 @@ public class OrderService {
                         DispatchEngineService dispatchEngine,
                         TrackingService trackingService,
                         OperationalEventRepository eventRepository,
+                        CouponRepository couponRepository,
                         AppProperties props,
                         PlatformTransactionManager txManager) {
         this.orderRepository = orderRepository;
@@ -76,6 +79,7 @@ public class OrderService {
         this.dispatchEngine = dispatchEngine;
         this.trackingService = trackingService;
         this.eventRepository = eventRepository;
+        this.couponRepository = couponRepository;
         this.props = props;
         this.txTemplate = new TransactionTemplate(txManager);
     }
@@ -151,6 +155,16 @@ public class OrderService {
                 lat,
                 lng
         );
+        order.setPaymentMethod(req.paymentMethod());
+        if (req.couponCode() != null && !req.couponCode().isBlank()) {
+            String code = req.couponCode().trim().toUpperCase();
+            couponRepository.findById(code).ifPresent(coupon -> {
+                BigDecimal discount = coupon.calculateDiscount(computedTotal);
+                if (discount.compareTo(BigDecimal.ZERO) > 0) {
+                    order.applyCoupon(coupon.getCode(), discount);
+                }
+            });
+        }
         orderRepository.save(order);
 
         List<OrderItem> savedItems = new ArrayList<>();
@@ -421,6 +435,9 @@ public class OrderService {
                 order.isBatched(),
                 order.getDelayReason(),
                 order.getCancellationReason(),
+                order.getCouponCode(),
+                order.getDiscountAmount(),
+                order.getPaymentMethod(),
                 distKm,
                 etaSeconds,
                 order.getPlacedAt(),
@@ -446,7 +463,9 @@ public class OrderService {
             @JsonAlias("amount") BigDecimal total,
             @JsonProperty("delivery_address") @JsonAlias("deliveryAddress") String deliveryAddress,
             @JsonProperty("delivery_lat") @JsonAlias("deliveryLat") Double deliveryLat,
-            @JsonProperty("delivery_lng") @JsonAlias("deliveryLng") Double deliveryLng
+            @JsonProperty("delivery_lng") @JsonAlias("deliveryLng") Double deliveryLng,
+            @JsonProperty("coupon_code") @JsonAlias("couponCode") String couponCode,
+            @JsonProperty("payment_method") @JsonAlias("paymentMethod") String paymentMethod
     ) {}
 
     public record OrderItemInput(
@@ -494,6 +513,9 @@ public class OrderService {
             @JsonProperty("is_batched") boolean batched,
             @JsonProperty("delay_reason") String delayReason,
             @JsonProperty("cancellation_reason") String cancellationReason,
+            @JsonProperty("coupon_code") String couponCode,
+            @JsonProperty("discount_amount") BigDecimal discountAmount,
+            @JsonProperty("payment_method") String paymentMethod,
             @JsonProperty("distance_km") double distanceKm,
             @JsonProperty("eta_seconds") long etaSeconds,
             @JsonProperty("placed_at") Instant placedAt,

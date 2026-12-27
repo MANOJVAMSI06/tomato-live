@@ -22,6 +22,73 @@ export interface Restaurant {
   lat: number;
   lng: number;
   is_open: boolean;
+  offer_badge?: string | null;
+  pure_veg?: boolean;
+  review_count?: number;
+}
+
+export interface Coupon {
+  code: string;
+  title: string;
+  description: string;
+  discount_type: 'PERCENT' | 'FLAT';
+  discount_value: number;
+  min_order_amount: number;
+  max_discount: number;
+}
+
+export interface SavedAddress {
+  id: string;
+  label: string;
+  full_address: string;
+  landmark?: string | null;
+  lat: number;
+  lng: number;
+  is_default: boolean;
+}
+
+export interface ReviewItem {
+  id: string;
+  order_id: string;
+  customer_name: string;
+  restaurant_rating: number;
+  rider_rating?: number | null;
+  comment?: string | null;
+  created_at: string;
+}
+
+export interface RestaurantAnalytics {
+  restaurant_id: string;
+  name: string;
+  is_open: boolean;
+  rating: number;
+  review_count: number;
+  total_orders: number;
+  today_orders: number;
+  delivered_orders: number;
+  cancelled_orders: number;
+  total_revenue: number;
+  avg_order_value: number;
+  top_dishes: Array<{ name: string; orders: number }>;
+}
+
+export interface RiderEarnings {
+  rider_id: string;
+  name: string;
+  delivered_trips: number;
+  active_trips: number;
+  base_earnings: number;
+  surge_and_batch_bonus: number;
+  total_earnings: number;
+  avg_rating: number;
+  trip_history: Array<{
+    order_id: string;
+    delivered_at: string;
+    base_pay: number;
+    bonus: number;
+    total_pay: number;
+    is_batched: boolean;
+  }>;
 }
 
 export interface MenuItem {
@@ -69,6 +136,9 @@ export interface Order {
   is_batched: boolean;
   delay_reason: string | null;
   cancellation_reason: string | null;
+  coupon_code?: string | null;
+  discount_amount?: number;
+  payment_method?: string;
   distance_km: number;
   eta_seconds: number;
   placed_at: string;

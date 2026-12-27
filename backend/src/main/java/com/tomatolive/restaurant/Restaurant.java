@@ -53,6 +53,15 @@ public class Restaurant {
     @Column(name = "is_open", nullable = false)
     private boolean open = true;
 
+    @Column(name = "offer_badge", length = 100)
+    private String offerBadge;
+
+    @Column(name = "pure_veg", nullable = false)
+    private boolean pureVeg = false;
+
+    @Column(name = "review_count", nullable = false)
+    private int reviewCount = 0;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -92,5 +101,15 @@ public class Restaurant {
     public double getLat() { return lat; }
     public double getLng() { return lng; }
     public boolean isOpen() { return open; }
+    public void setOpen(boolean open) { this.open = open; }
+    public String getOfferBadge() { return offerBadge; }
+    public void setOfferBadge(String offerBadge) { this.offerBadge = offerBadge; }
+    public boolean isPureVeg() { return pureVeg; }
+    public void setPureVeg(boolean pureVeg) { this.pureVeg = pureVeg; }
+    public int getReviewCount() { return reviewCount; }
+    public void setReviewStats(BigDecimal rating, int reviewCount) {
+        this.rating = rating;
+        this.reviewCount = reviewCount;
+    }
     public Instant getCreatedAt() { return createdAt; }
 }

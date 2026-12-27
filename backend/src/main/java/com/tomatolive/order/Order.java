@@ -58,6 +58,15 @@ public class Order {
     @Column(name = "delay_reason", length = 64)
     private String delayReason;
 
+    @Column(name = "coupon_code", length = 40)
+    private String couponCode;
+
+    @Column(name = "discount_amount", nullable = false, precision = 10, scale = 2)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
+    @Column(name = "payment_method", length = 32)
+    private String paymentMethod = "UPI";
+
     @Column(name = "cancellation_reason", length = 300)
     private String cancellationReason;
 
@@ -148,6 +157,23 @@ public class Order {
         this.delayReason = delayReason;
         this.updatedAt = Instant.now();
     }
+
+    public void applyCoupon(String couponCode, BigDecimal discountAmount) {
+        this.couponCode = couponCode;
+        this.discountAmount = discountAmount != null ? discountAmount.setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+        BigDecimal discounted = this.total.subtract(this.discountAmount);
+        this.total = discounted.compareTo(BigDecimal.ONE) >= 0 ? discounted.setScale(2, RoundingMode.HALF_UP) : BigDecimal.ONE.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        if (paymentMethod != null && !paymentMethod.isBlank()) {
+            this.paymentMethod = paymentMethod.trim().toUpperCase();
+        }
+    }
+
+    public String getCouponCode() { return couponCode; }
+    public BigDecimal getDiscountAmount() { return discountAmount; }
+    public String getPaymentMethod() { return paymentMethod; }
 
     public String getId() { return id; }
     public String getCustomerId() { return customerId; }
