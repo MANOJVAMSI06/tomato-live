@@ -166,7 +166,7 @@ export function CustomerView({ session, onRequireAuth, notify }: CustomerViewPro
   const favSet = useMemo(() => new Set(favoritesQuery.data || []), [favoritesQuery.data]);
 
   const filteredRestaurants = useMemo(() => {
-    let list = [...(restaurantsQuery.data || [])];
+    let list = (restaurantsQuery.data || []).filter((r) => !r.name.startsWith('Eval Kitchen'));
     if (cuisineFilter !== 'All') {
       list = list.filter((r) => r.cuisine.toLowerCase().includes(cuisineFilter.toLowerCase()));
     }

@@ -26,7 +26,8 @@ public class RestaurantController {
 
     @GetMapping
     public List<RestaurantDto> list(@RequestParam(required = false) String q,
-                                    @RequestParam(required = false) String cuisine) {
+                                    @RequestParam(required = false) String cuisine,
+                                    @RequestParam(name = "include_eval", defaultValue = "false") boolean includeEval) {
         List<Restaurant> rows;
         if (q != null && !q.isBlank()) {
             rows = restaurantRepository.findByNameContainingIgnoreCaseOrCuisineContainingIgnoreCase(q.trim(), q.trim());
@@ -34,6 +35,7 @@ public class RestaurantController {
             rows = restaurantRepository.findAll();
         }
         return rows.stream()
+                .filter(r -> includeEval || !r.getName().startsWith("Eval Kitchen"))
                 .filter(r -> cuisine == null || cuisine.isBlank() || r.getCuisine().toLowerCase().contains(cuisine.toLowerCase()))
                 .map(RestaurantDto::from)
                 .toList();
