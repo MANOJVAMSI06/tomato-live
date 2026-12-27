@@ -1,19 +1,24 @@
+
 server:
-  port: ${PORT:8080}
+  port: ${PORT:10000}
   shutdown: graceful
 
 spring:
   application:
     name: tomato-live
+
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/tomatolive}
-    username: ${DATABASE_USERNAME:tomatolive}
-    password: ${DATABASE_PASSWORD:tomatolive}
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: ${DB_POOL_SIZE:20}
-      minimum-idle: 5
-      connection-timeout: 10000
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 1
+      connection-timeout: 30000
       idle-timeout: 300000
+      max-lifetime: 600000
+
   jpa:
     open-in-view: false
     hibernate:
@@ -23,20 +28,28 @@ spring:
         jdbc:
           time_zone: UTC
         format_sql: false
+
   flyway:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
+
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
+      host: ${REDIS_HOST}
       port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
-      timeout: 2000ms
+      password: ${REDIS_PASSWORD}
+      ssl:
+        enabled: ${SPRING_DATA_REDIS_SSL_ENABLED:true}
+      timeout: 5000ms
       lettuce:
         pool:
-          max-active: 32
-          max-idle: 16
+          max-active: 8
+          max-idle: 4
+          min-idle: 1
+      repositories:
+        enabled: false
+
   lifecycle:
     timeout-per-shutdown-phase: 20s
 
@@ -62,21 +75,26 @@ management:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:tomato-live-local-dev-jwt-secret-key-please-override-in-prod-32bytes!}
+    secret: ${JWT_SECRET}
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+
   eval:
     enabled: ${EVAL_ENABLED:true}
+
   webhook:
     secret: ${WEBHOOK_SECRET:whsec_aiopen_r2_test}
     max-skew-seconds: ${WEBHOOK_MAX_SKEW_SECONDS:300}
+
   payment:
     required-for-accept: ${PAYMENT_REQUIRED_FOR_ACCEPT:true}
+
   location:
     store-mode: ${LOCATION_STORE_MODE:redis}
     offline-threshold-seconds: ${RIDER_OFFLINE_SECONDS:60}
     default-speed-kmh: ${AVG_DELIVERY_SPEED_KMH:24.0}
     snapshot-interval-ms: 60000
     sweep-interval-ms: 15000
+
   dispatch:
     enabled: ${DISPATCH_WORKER_ENABLED:true}
     radius-km: ${DISPATCH_RADIUS_KM:10.0}
@@ -89,16 +107,20 @@ app:
     batching-enabled: ${BATCHING_ENABLED:true}
     batching-detour-km: ${BATCHING_DETOUR_KM:3.5}
     surge-enabled: ${SURGE_ENABLED:true}
+
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:true}
     requests-per-minute: ${RATE_LIMIT_RPM:1200}
     location-requests-per-minute: ${RATE_LIMIT_LOCATION_RPM:6000}
+
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-2.0-flash}
     base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173}
+
   seed:
     enabled: ${SEED_DEMO_DATA:true}
 
