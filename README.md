@@ -2,6 +2,10 @@
 
 > **From kitchen to doorstep, in real time.**
 
+- **Live Backend API (Render + Neon Postgres + Upstash Redis GEO):** https://tomato-live-oy4k.onrender.com
+- **OpenAPI / Swagger UI:** https://tomato-live-oy4k.onrender.com/docs
+- **Live Frontend (Vercel):** https://tomato-live-sigma-coral.vercel.app
+
 Production-grade food delivery order dispatch, Redis GEO live GPS tracking, HMAC-verified payment webhooks, and grounded AI customer support backend — built for **AccioJob India AI Open Round 2 — Software Engineer (Backend)** with a companion React + TypeScript live web app.
 
 ---

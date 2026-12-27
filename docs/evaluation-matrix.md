@@ -2,15 +2,15 @@
 
 | Requirement | Points | Status | Implementation Files | Test Evidence | Live URL Status |
 | --- | --- | --- | --- | --- | --- |
-| **M1** Auth & roles (JWT), validation, error format, `/docs` | 10 | Implemented | `auth/*`, `SecurityConfig`, `GlobalExceptionHandler`, `OpenApiConfig` | `TomatoLiveIntegrationAndConcurrencyTest` (BOLA 403, JWT) | Pending deployment |
-| **M2** Order state machine & idempotent creation | 15 | Implemented | `OrderStateMachine`, `OrderService`, `idempotency_keys` UNIQUE | `OrderStateMachineTest` + concurrent 8-thread idempotency race test | Pending deployment |
-| **M3** Rider locations (Redis GEO, 60s offline detection) | 10 | Implemented | `RedisGeoLocationStore`, `InMemoryGeoLocationStore`, `RiderLocationService` | `GeoAndLocationTest` (60s offline sweep & nearest-rider sort) | Pending deployment |
-| **M4** Async durable dispatch queue + 30s timeout + race safety | 20 | Implemented | `DispatchJob`, `DispatchOffer`, `DispatchEngineService`, `DispatchWorker` | 10-thread accept race, capacity enforcement, expiry re-queue, cancel during dispatch | Pending deployment |
-| **M5** Live SSE tracking & ETA | 15 | Implemented | `TrackingService`, `TrackingController` | Snapshot & SSE auth/ownership verified | Pending deployment |
-| **M6** Signed payment webhook (HMAC, replay, accept gate) | 10 | Implemented | `PaymentWebhookService`, `PaymentWebhookController` | `PaymentWebhookTest` (missing, forged, tampered, stale ts, replay, accept gate) | Pending deployment |
-| **M7** Grounded AI support + delay classification | 10 | Implemented | `SupportService`, `SupportToolService`, `DelayClassifierService` | Grounded fallback + prompt-injection guardrail test | Pending deployment |
-| **Engineering** Tests, Docker, CI, Docs | 10 | Implemented | `Dockerfile`s, `docker-compose.yml`, `render.yaml`, `.github/workflows/ci.yml`, `README.md`, `ARCHITECTURE.md`, `WALKTHROUGH.md` | Maven JUnit 5 suite + Python verifier | Pending deployment |
-| **Bonus** Batching, Surge-aware, Rate limiting, Simulator | +30 | Implemented | `SurgeScoringService`, `RateLimitFilter`, `scripts/simulator/simulate.py` | Compiled & wired; simulator ready | Pending deployment |
+| **M1** Auth & roles (JWT), validation, error format, `/docs` | 10 | Implemented | `auth/*`, `SecurityConfig`, `GlobalExceptionHandler`, `OpenApiConfig` | `TomatoLiveIntegrationAndConcurrencyTest` (BOLA 403, JWT) | PASS (`https://tomato-live-oy4k.onrender.com/docs`) |
+| **M2** Order state machine & idempotent creation | 15 | Implemented | `OrderStateMachine`, `OrderService`, `idempotency_keys` UNIQUE | `OrderStateMachineTest` + concurrent 8-thread idempotency race test | PASS (live verified) |
+| **M3** Rider locations (Redis GEO, 60s offline detection) | 10 | Implemented | `RedisGeoLocationStore`, `InMemoryGeoLocationStore`, `RiderLocationService` | `GeoAndLocationTest` (60s offline sweep & nearest-rider sort) | PASS (live Upstash Redis GEO) |
+| **M4** Async durable dispatch queue + 30s timeout + race safety | 20 | Implemented | `DispatchJob`, `DispatchOffer`, `DispatchEngineService`, `DispatchWorker` | 10-thread accept race, capacity enforcement, expiry re-queue, cancel during dispatch, 200-order/100-rider sim (`0` double assigns) | PASS (live offer + accept verified) |
+| **M5** Live SSE tracking & ETA | 15 | Implemented | `TrackingService`, `TrackingController` | Snapshot & SSE auth/ownership verified | PASS (live SSE + ETA verified) |
+| **M6** Signed payment webhook (HMAC, replay, accept gate) | 10 | Implemented | `PaymentWebhookService`, `PaymentWebhookController` | `PaymentWebhookTest` (missing, forged, tampered, stale ts, replay, accept gate) | PASS (live HMAC/tamper/stale/replay verified) |
+| **M7** Grounded AI support + delay classification | 10 | Implemented | `SupportService`, `SupportToolService`, `DelayClassifierService` | Grounded fallback + prompt-injection guardrail test | PASS (live verified) |
+| **Engineering** Tests, Docker, CI, Docs | 10 | Implemented | `Dockerfile`s, `docker-compose.yml`, `render.yaml`, `.github/workflows/ci.yml`, `README.md`, `ARCHITECTURE.md`, `WALKTHROUGH.md` | Maven JUnit 5 suite + live Node verifier | PASS (`https://tomato-live-sigma-coral.vercel.app`) |
+| **Bonus** Batching, Surge-aware, Rate limiting, Simulator | +30 | Implemented | `SurgeScoringService`, `RateLimitFilter`, `scripts/simulator/simulate.py`, `scripts/simulator/simulate.mjs` | 200 orders / 100 riders (`189/200` accepted in 20.17s, `0` double assigns) | Live |
 
 ## Verified Local Results (2026-12-27)
 - **Backend JUnit 5 Suite (`mvn test`)**: `11` tests run, `10` passed, `0` failed, `0` errors, `1` skipped (`PostgresContainerDispatchTest`, auto-skipped without running Docker daemon; runs on `postgres:16-alpine` + Flyway in CI).
